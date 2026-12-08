@@ -38,6 +38,15 @@ Record your plan here before editing code.
 - Leaderboard approach: Aggregate activity points by team, sort descending, and add a 1-based rank to each teamName/totalPoints entry.
 - Workout suggestions approach: Match the user's email, choose recommendations by the user's fitness goal or recent activity type, and include a reason that explains the match. Return a deliberate 4xx for an unknown email.
 
+## Bounded data-tier plan
+
+Keep this pass limited to `octofit-tracker/backend/src/models` and `octofit-tracker/backend/src/scripts/seed.ts`. Do not change API routes or services, React files, or the API and frontend contracts.
+
+1. Add Mongoose required validation for user `name`, `email`, and `fitnessGoal`; team `name` and `mascot`; activity `user`, `team`, `type`, `minutes`, `points`, and `occurredAt`; and workout `focus`, `minutes`, and `difficulty`. Keep the existing field names, types, and ObjectId references. Trim required text values so whitespace-only strings are not meaningful.
+2. Preserve teams' `members` array and its empty-array default. Do not add enums or numeric limits in this pass; they would narrow accepted values beyond the demonstrated contract.
+3. Keep the stable, non-destructive seed upserts. Their current fixtures provide the required values, and the data-tier seed test already verifies idempotency, unrelated-record retention, and reconciliation of a demo user's previous team membership. Change seed data only if a model constraint exposes a missing required fixture field.
+4. Run `npm run test:data --prefix octofit-tracker/backend`. Done means all five data-tier tests pass, including missing-field validation and the existing seed guarantees. API and frontend tests are outside this bounded pass.
+
 ## Test plan
 
 Record the commands you run and what each failure means.
