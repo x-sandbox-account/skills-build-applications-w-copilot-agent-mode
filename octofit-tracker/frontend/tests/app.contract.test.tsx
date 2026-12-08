@@ -28,7 +28,7 @@ describe('OctoFit presentation contract', () => {
       if (url.includes('/api/activities')) return new Response(JSON.stringify({ activities: [{ type: 'run', minutes: 30, points: 30 }] }), { status: 200 });
       if (url.includes('/api/teams')) return new Response(JSON.stringify({ teams: [{ name: 'Octocats', members: ['Mona'] }] }), { status: 200 });
       if (url.includes('/api/leaderboard')) return new Response(JSON.stringify({ leaderboard: [{ teamName: 'Octocats', totalPoints: 90, rank: 1 }] }), { status: 200 });
-      if (/\/api\/workouts\/suggestions\/mona(%40|@)example\.com$/.test(url)) return new Response(JSON.stringify({ suggestions: [{ title: 'Intervals', reason: 'Build endurance' }] }), { status: 200 });
+      if (/\/api\/workouts\/suggestions\/mona(%40|@)example\.com$/.test(url)) return new Response(JSON.stringify({ suggestions: [{ title: 'Intervals', focus: 'endurance', minutes: 30, reason: 'Build endurance' }] }), { status: 200 });
       return new Response(JSON.stringify({ message: 'Not found' }), { status: 404 });
     }));
   });
@@ -48,6 +48,7 @@ describe('OctoFit presentation contract', () => {
     leaderboard.unmount();
     renderRoute('/workouts');
     await waitFor(() => expect(screen.getByText(/Intervals/)).toBeInTheDocument());
+    expect(screen.getByText(/30 minutes/)).toBeInTheDocument();
   });
 
   it('requests workout suggestions for a specific user', async () => {

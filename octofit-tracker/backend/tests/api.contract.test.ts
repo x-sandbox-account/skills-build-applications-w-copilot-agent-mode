@@ -40,6 +40,9 @@ describe('OctoFit API contract', () => {
       expect(response.status).toBeGreaterThanOrEqual(400);
       expect(response.status).toBeLessThan(500);
     }
+    const otherTeam = await Team.create({ name: 'Robocats', mascot: 'Hubot', members: [] });
+    const mismatched = await request(app).post('/api/activities').send({ userId: user._id.toString(), teamId: otherTeam._id.toString(), type: 'run', minutes: 30 });
+    expect(mismatched.status).toBe(400);
     expect(await Activity.countDocuments()).toBe(0);
     const created = await request(app).post('/api/activities').send({ userId: user._id.toString(), teamId: team._id.toString(), type: 'run', minutes: 30 });
     expect(created.status).toBe(201);
@@ -62,6 +65,8 @@ describe('OctoFit API contract', () => {
     expect(listed.body.teams).toHaveLength(1);
     expect(listed.body.teams[0]).toMatchObject({ name: 'Octocats', mascot: 'Mona' });
     expect(listed.body.teams[0].members.map((id: string) => id.toString())).toContain(member._id.toString());
+    const updatedMember = await User.findById(member._id);
+    expect(updatedMember?.team?.toString()).toBe(created.body.team._id);
   });
   it('orders leaderboard entries by total points', async () => {
     const mona = await createUserAndTeam('Mona', 'mona@example.com', 'Mona', 'Octocats');

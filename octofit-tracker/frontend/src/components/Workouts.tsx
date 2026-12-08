@@ -6,7 +6,7 @@ type WorkoutSuggestion = {
   _id?: string;
   title: string;
   focus: string;
-  duration?: number;
+  minutes?: number;
   difficulty?: string;
   reason: string;
 };
@@ -34,7 +34,7 @@ export default function Workouts() {
             <article className="border rounded p-3 h-100">
               <h3 className="h5">{suggestion.title}</h3>
               <p className="mb-1">{suggestion.reason}</p>
-              <p className="mb-0 text-muted">{suggestion.focus}{suggestion.duration ? ` - ${suggestion.duration} minutes` : ''}</p>
+              <p className="mb-0 text-muted">{suggestion.focus}{suggestion.minutes ? ` - ${suggestion.minutes} minutes` : ''}</p>
             </article>
           </div>
         ))}

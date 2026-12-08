@@ -46,6 +46,9 @@ export async function createActivity(input: unknown) {
   const [user, team] = await Promise.all([User.findById(userId), Team.findById(teamId)]);
   if (!user) throw notFound('User not found');
   if (!team) throw notFound('Team not found');
+  if (!user.team || user.team.toString() !== team._id.toString()) {
+    throw badRequest('User does not belong to team');
+  }
 
   return Activity.create({
     user: user._id,
@@ -74,7 +77,15 @@ export async function createTeam(input: unknown) {
   const users = await User.find({ _id: { $in: memberIds } }).select('_id').lean();
   if (users.length !== memberIds.length) throw notFound('One or more team members were not found');
 
-  return Team.create({ name, mascot, members: users.map((user) => user._id) });
+  const team = await Team.create({ name, mascot, members: users.map((user) => user._id) });
+  await Promise.all([
+    Team.updateMany(
+      { _id: { $ne: team._id }, members: { $in: users.map((user) => user._id) } },
+      { $pull: { members: { $in: users.map((user) => user._id) } } },
+    ),
+    User.updateMany({ _id: { $in: users.map((user) => user._id) } }, { $set: { team: team._id } }),
+  ]);
+  return team;
 }
 
 export async function getLeaderboard() {
